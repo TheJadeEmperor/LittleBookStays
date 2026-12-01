@@ -64,12 +64,13 @@ function showTitle () {
 		<link rel="stylesheet" href="<?=$theme_uri?>assets/css/blog.css" /> 
 		<noscript><link rel="stylesheet" href="<?=$theme_uri?>assets/css/noscript.css" /></noscript>
     
-		<!-- Google Tag Manager -->
-		<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PGZ6KD94"></script>
+		<!-- Google Analytics (GA4) -->
+		<script async src="https://www.googletagmanager.com/gtag/js?id=G-MXEEHW7X7X"></script>
 		<script>
 		window.dataLayer = window.dataLayer || [];
 		function gtag(){dataLayer.push(arguments);}
 		gtag('js', new Date());
+		gtag('config', 'G-MXEEHW7X7X');
 		</script>
 
 		<!-- Google Adsense -->	
