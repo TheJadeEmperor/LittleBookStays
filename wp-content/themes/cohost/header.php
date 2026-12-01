@@ -73,7 +73,7 @@ function showTitle () {
 		</script>
 
 		<!-- Google Adsense -->	
-		<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5439289729137804"
+		<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8088341606592761"
     	crossorigin="anonymous"></script>  
 	 	<!-- Google Adsense -->	
 
