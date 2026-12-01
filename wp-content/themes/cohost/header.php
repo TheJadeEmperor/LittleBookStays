@@ -65,7 +65,6 @@ function showTitle () {
 		<noscript><link rel="stylesheet" href="<?=$theme_uri?>assets/css/noscript.css" /></noscript>
     
 		<!-- Google Tag Manager -->
-		<script>
 		<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PGZ6KD94"></script>
 		<script>
 		window.dataLayer = window.dataLayer || [];
