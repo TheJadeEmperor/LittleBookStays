@@ -40,7 +40,7 @@ $hero_image   = has_post_thumbnail($hero_post_id) ? get_the_post_thumbnail_url($
             <h1><?php echo esc_html(get_the_title($hero_post_id)); ?></h1>
         </header>
         <div class="content">
-            <?php $hero_cats = get_the_category($hero_post_id); if ($hero_cats) : ?><p><?php echo esc_html($hero_cats[0]->name); ?></p><?php endif; ?>
+            <?php $hero_cats = get_the_category($hero_post_id); if ($hero_cats) : ?><p><a href="<?php echo esc_url(get_category_link($hero_cats[0]->term_id)); ?>"><?php echo esc_html($hero_cats[0]->name); ?></a></p><?php endif; ?>
         </div>
     </div>
 </section>
