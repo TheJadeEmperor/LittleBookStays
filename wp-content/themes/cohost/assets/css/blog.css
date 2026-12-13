@@ -32,3 +32,17 @@ Version: 1.0
 .recent-post-title {
     margin-bottom: 0em;
 }
+
+/* Post page hero: darker overlay so white text stays readable on busy featured images */
+#banner.post-hero:after {
+    opacity: 0.8;
+}
+
+body.is-preload #banner.post-hero:after {
+    opacity: 1;
+}
+
+#banner.post-hero h1,
+#banner.post-hero .content p {
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+}

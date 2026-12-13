@@ -34,7 +34,7 @@ function get_next_post_date($format = 'm/d/Y') {
 $hero_post_id = get_queried_object_id();
 $hero_image   = has_post_thumbnail($hero_post_id) ? get_the_post_thumbnail_url($hero_post_id, 'full') : '';
 ?>
-<section id="banner"<?php if ($hero_image) : ?> style="background-image: url('<?php echo esc_url($hero_image); ?>');"<?php endif; ?>>
+<section id="banner" class="post-hero"<?php if ($hero_image) : ?> style="background-image: url('<?php echo esc_url($hero_image); ?>');"<?php endif; ?>>
     <div class="inner">
         <header class="major">
             <h1><?php echo esc_html(get_the_title($hero_post_id)); ?></h1>
