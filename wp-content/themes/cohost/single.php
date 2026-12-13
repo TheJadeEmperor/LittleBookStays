@@ -29,6 +29,22 @@ function get_next_post_date($format = 'm/d/Y') {
 
 ?>
 
+<?php
+// --- Hero banner: the post's featured image, or the site's default banner if none is set ---
+$hero_post_id = get_queried_object_id();
+$hero_image   = has_post_thumbnail($hero_post_id) ? get_the_post_thumbnail_url($hero_post_id, 'full') : '';
+?>
+<section id="banner"<?php if ($hero_image) : ?> style="background-image: url('<?php echo esc_url($hero_image); ?>');"<?php endif; ?>>
+    <div class="inner">
+        <header class="major">
+            <h1><?php echo esc_html(get_the_title($hero_post_id)); ?></h1>
+        </header>
+        <div class="content">
+            <?php $hero_cats = get_the_category($hero_post_id); if ($hero_cats) : ?><p><?php echo esc_html($hero_cats[0]->name); ?></p><?php endif; ?>
+        </div>
+    </div>
+</section>
+
 <div id="main" class="alt">
 <section id="one">
 <div class="inner">
@@ -41,9 +57,6 @@ function get_next_post_date($format = 'm/d/Y') {
 
             <article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
                 
-                <!-- Post Title -->
-                <h1 class="post-title"><?php the_title(); ?></h1>
-
                 <!-- Post Tags -->
                 <div class="post-tags" style="margin-bottom: 0.5em;">
                     <?php
@@ -80,13 +93,6 @@ function get_next_post_date($format = 'm/d/Y') {
                 </div>
 
                 <br /><br />
-
-                <!-- Featured Image -->
-                <?php if ( has_post_thumbnail() ) : ?>
-                    <div class="post-thumbnail">
-                        <?php the_post_thumbnail('large'); ?>
-                    </div>
-                <?php endif; ?>
 
                 <!-- Post Content -->
                 <div class="post-content">

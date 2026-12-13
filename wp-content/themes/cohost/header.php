@@ -48,9 +48,11 @@ function showTitle () {
 <!DOCTYPE HTML>
 <html>
 	<head> 
-		<title><?php is_single() ? single_post_title('', true) : showTitle(); ?></title> 
+		<?php /* Title is now printed by wp_head() (WordPress + Yoast). The homepage keeps its old title via a filter in functions.php. */ ?>
        
-		<meta name="description" content="<?php  is_single() ? single_post_title('', true) : showDesc();  ?>" />
+		<?php if ( ! is_singular() ) : // Posts and pages get their description from Yoast ?>
+		<meta name="description" content="<?php showDesc(); ?>" />
+		<?php endif; ?>
 
         <meta name="keywords" content="<?=$keywords1 ?>, <?=$keywords2 ?>, <?=$keywords3 ?>, <?=$keywords4 ?>" />
 
@@ -82,6 +84,7 @@ function showTitle () {
 		<script defer src="https://cloud.umami.is/script.js" data-website-id="f18f684a-ac1d-4d3f-9afe-b71fc65da1c2"></script>
 
 
+		<?php wp_head(); ?>
 	</head>
 	<body class="is-preload">
         

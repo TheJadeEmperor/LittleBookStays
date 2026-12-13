@@ -83,5 +83,6 @@
 			<script src="<?=$theme_uri?>assets/js/main.js"></script>
 			<script src="<?=$theme_uri?>assets/js/mouse.js"></script>
 
+		<?php wp_footer(); ?>
 	</body>
 </html>

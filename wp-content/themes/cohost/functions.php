@@ -555,3 +555,21 @@ function lbs_update_onboarding_label() {
 
     wp_send_json_success(['task_key' => $taskKey, 'label' => $label]);
 }
+
+
+// --- Featured images: turn on the Featured Image box in the post editor ---
+// Without this, WordPress hides the box because the theme never declared support.
+// Yoast also uses the featured image as the preview image when a post is shared.
+add_action('after_setup_theme', function () {
+    add_theme_support('post-thumbnails');
+    // Let WordPress (and Yoast) print the <title> tag from wp_head()
+    add_theme_support('title-tag');
+});
+
+// --- Keep the homepage title exactly as it was before Yoast took over titles ---
+add_filter('pre_get_document_title', function ($title) {
+    if (is_front_page()) {
+        return 'Little Book Stays | Airbnb Property Management | STR Property Management';
+    }
+    return $title;
+}, 99);
