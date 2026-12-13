@@ -33,9 +33,9 @@ Version: 1.0
     margin-bottom: 0em;
 }
 
-/* Post page hero: darker overlay so white text stays readable on busy featured images */
+/* Post page hero: lighter overlay so the featured image shows through; the text shadow keeps the title readable */
 #banner.post-hero:after {
-    opacity: 0.8;
+    opacity: 0.4;
 }
 
 body.is-preload #banner.post-hero:after {
