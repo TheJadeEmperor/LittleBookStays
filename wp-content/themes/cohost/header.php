@@ -73,8 +73,8 @@ function showTitle () {
 		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
         <meta name="google-site-verification" content="rckWAcSQLBeEmidxTf4S-4X_UTvRVvTX-Q83atJ28lw" />
         
-		<link rel="stylesheet" href="<?=$theme_uri?>assets/css/main.css" /> 
-		<link rel="stylesheet" href="<?=$theme_uri?>assets/css/blog.css" /> 
+		<link rel="stylesheet" href="<?=$theme_uri?>assets/css/main.css?v=<?=filemtime(get_template_directory() . '/assets/css/main.css')?>" /> 
+		<link rel="stylesheet" href="<?=$theme_uri?>assets/css/blog.css?v=<?=filemtime(get_template_directory() . '/assets/css/blog.css')?>" /> 
 		<noscript><link rel="stylesheet" href="<?=$theme_uri?>assets/css/noscript.css" /></noscript>
     
 		<!-- Google Analytics (GA4) -->
