@@ -14,10 +14,21 @@ $menuHost = '<ul>
     <li><a href="/#services" class="scrolly">Services</a></li>
     <li><a href="/blog" class="scrolly">Blog</a></li>
     <li><a href="#contact" class="scrolly">Contact</a></li>
+    <li class="lbs-search-item">
+        <button type="button" class="lbs-search-toggle" aria-label="Search the blog" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg></button>
+        <form class="lbs-search-form" role="search" action="/" method="get">
+            <input type="search" name="s" placeholder="Search the blog..." aria-label="Search the blog">
+            <input type="hidden" name="post_type" value="post">
+        </form>
+    </li>
 </ul>';
 
 
-$threeDotsMenu = '<ul class="actions stacked">
+$threeDotsMenu = '<form class="lbs-search-mobile" role="search" action="/" method="get">
+	<input type="search" name="s" placeholder="Search the blog..." aria-label="Search the blog">
+	<input type="hidden" name="post_type" value="post">
+</form>
+<ul class="actions stacked">
 	<li><a href="/" class="button primary fit scrolly">For Hosts</a></li>
 	<li><a href="/#services" class="button fit scrolly">Cohost Services</a></li>
 	<li><a href="/blog/" class="button primary fit scrolly">Blog</a></li>
@@ -86,7 +97,7 @@ function showTitle () {
 
 		<?php wp_head(); ?>
 	</head>
-	<body class="is-preload">
+	<body <?php body_class('is-preload'); ?>>
         
 		<!-- Wrapper -->
 			<div id="wrapper"> 

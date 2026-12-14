@@ -573,3 +573,119 @@ add_filter('pre_get_document_title', function ($title) {
     }
     return $title;
 }, 99);
+
+
+// --- Automatic table of contents for blog posts ---
+// Lists the post's main sections (H2s, or H3s if the post has no H2 sections)
+// in a "Contents" box just before the first section, like the Japan blog.
+// Skipped on the calculator post and on posts with fewer than 3 sections.
+add_filter('the_content', 'lbs_add_toc', 20);
+function lbs_add_toc($content) {
+    if (!is_singular('post') || !in_the_loop() || !is_main_query()) {
+        return $content;
+    }
+    // No TOC on the calculator post
+    if (get_the_ID() === 34 || strpos($content, 'id="lbs-calc"') !== false) {
+        return $content;
+    }
+
+    preg_match_all('/<h2[\s>]/i', $content, $h2s);
+    preg_match_all('/<h3[\s>]/i', $content, $h3s);
+    if (count($h2s[0]) >= 3) {
+        $level = 2;
+    } elseif (count($h3s[0]) >= 3) {
+        $level = 3;
+    } else {
+        return $content;
+    }
+
+    $items = [];
+    $used_ids = [];
+    $pattern = '/<h' . $level . '([^>]*)>(.*?)<\/h' . $level . '>/is';
+
+    $content = preg_replace_callback($pattern, function ($m) use (&$items, &$used_ids, $level) {
+        $attrs = $m[1];
+        $label = trim(html_entity_decode(wp_strip_all_tags($m[2]), ENT_QUOTES, 'UTF-8'));
+        if ($label === '') {
+            return $m[0]; // skip empty headings
+        }
+
+        if (preg_match('/\bid=["\']([^"\']+)["\']/i', $attrs, $idm)) {
+            $id = $idm[1];
+        } else {
+            $base = sanitize_title($label);
+            if ($base === '') {
+                $base = 'section';
+            }
+            $id = $base;
+            $n = 2;
+            while (isset($used_ids[$id])) {
+                $id = $base . '-' . $n++;
+            }
+            $attrs .= ' id="' . esc_attr($id) . '"';
+        }
+        $used_ids[$id] = true;
+        $items[] = ['id' => $id, 'label' => $label];
+
+        return '<h' . $level . $attrs . '>' . $m[2] . '</h' . $level . '>';
+    }, $content);
+
+    if (count($items) < 3) {
+        return $content;
+    }
+
+    $toc  = '<nav class="lbs-toc" aria-label="Contents">';
+    $toc .= '<p class="lbs-toc-title"><strong>Contents</strong></p><ul>';
+    foreach ($items as $item) {
+        $toc .= '<li><a href="#' . esc_attr($item['id']) . '">' . esc_html($item['label']) . '</a></li>';
+    }
+    $toc .= '</ul></nav>';
+
+    // Put the TOC right before the first section heading
+    $first = stripos($content, '<h' . $level);
+    if ($first === false) {
+        return $toc . $content;
+    }
+    return substr($content, 0, $first) . $toc . substr($content, $first);
+}
+
+
+// --- "More from the blog": 3 random posts with featured images ---
+// Used under the previous/next links on posts, and on the search results page.
+// Picks posts with PHP's random number generator (random_int), no repeats.
+// $exclude: post IDs to leave out (the current post, or posts already shown).
+function lbs_random_posts($exclude = array(), $count = 3) {
+    $pool = get_posts(array(
+        'post_type'      => 'post',
+        'post_status'    => 'publish',
+        'posts_per_page' => -1,
+        'fields'         => 'ids',
+        'post__not_in'   => array_map('intval', (array) $exclude),
+        'no_found_rows'  => true,
+    ));
+    $picked = array();
+    while (count($picked) < $count && !empty($pool)) {
+        $i = random_int(0, count($pool) - 1);
+        $picked[] = $pool[$i];
+        array_splice($pool, $i, 1);
+    }
+    if (empty($picked)) {
+        return;
+    }
+    $fallback = get_template_directory_uri() . '/images/banner.jpg';
+    ?>
+    <section class="lbs-more-posts">
+        <h3 class="lbs-more-posts-title">More from the blog</h3>
+        <div class="lbs-more-posts-grid">
+            <?php foreach ($picked as $rid) :
+                $img = has_post_thumbnail($rid) ? get_the_post_thumbnail_url($rid, 'medium_large') : $fallback; ?>
+                <a class="lbs-more-post" href="<?php echo esc_url(get_permalink($rid)); ?>">
+                    <span class="lbs-more-post-image" style="background-image: url('<?php echo esc_url($img); ?>');"></span>
+                    <span class="lbs-more-post-name"><?php echo esc_html(get_the_title($rid)); ?></span>
+                </a>
+            <?php endforeach; ?>
+        </div>
+    </section>
+    <?php
+}
+

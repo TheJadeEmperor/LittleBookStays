@@ -46,3 +46,169 @@ body.is-preload #banner.post-hero:after {
 #banner.post-hero .content p {
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
 }
+
+/* Table of contents on blog posts */
+.lbs-toc {
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    padding: 1em 1.5em 0.25em;
+    margin: 0 0 2em 0;
+    max-width: 900px;
+}
+
+.lbs-toc-title {
+    margin-bottom: 0.5em;
+}
+
+.lbs-toc ul {
+    margin-bottom: 1em;
+    columns: 2;
+    column-gap: 2.5em;
+}
+
+.lbs-toc li {
+    padding-left: 0.25em;
+    break-inside: avoid;
+}
+
+/* One column on phones */
+@media screen and (max-width: 736px) {
+    .lbs-toc ul {
+        columns: 1;
+    }
+}
+
+/* Leave room for the fixed header when a TOC link jumps to a heading */
+.post-content h2[id],
+.post-content h3[id] {
+    scroll-margin-top: 4em;
+}
+
+/* 3 random posts at the bottom of each post */
+.lbs-more-posts {
+    margin: 2.5em 0 1em;
+}
+
+.lbs-more-posts-title {
+    text-align: center;
+    margin-bottom: 1em;
+}
+
+.lbs-more-posts-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.5em;
+}
+
+.lbs-more-post {
+    flex: 0 0 calc((100% - 3em) / 3);
+    display: block;
+    text-decoration: none;
+    border-bottom: 0 !important;
+}
+
+.lbs-more-post-image {
+    display: block;
+    aspect-ratio: 16 / 9;
+    background-size: cover;
+    background-position: center;
+    border-radius: 6px;
+    margin-bottom: 0.6em;
+    transition: opacity 0.2s ease;
+}
+
+.lbs-more-post:hover .lbs-more-post-image {
+    opacity: 0.8;
+}
+
+.lbs-more-post-name {
+    display: block;
+    text-align: center;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+/* Phones: 2 on the first line, 1 centered on the second */
+@media screen and (max-width: 736px) {
+    .lbs-more-posts-grid {
+        gap: 1em;
+    }
+
+    .lbs-more-post {
+        flex: 0 0 calc((100% - 1em) / 2);
+    }
+
+    .lbs-more-post-name {
+        font-size: 0.85em;
+    }
+}
+
+/* Blog search in the main menu */
+.navbar-links li.lbs-search-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.lbs-search-toggle,
+.lbs-search-toggle:hover,
+.lbs-search-toggle:focus {
+    background: none !important;
+    box-shadow: none !important;
+    border: 0 !important;
+    color: #fff !important;
+    height: auto !important;
+    line-height: 1 !important;
+    padding: 0 1.5em 0 0.75em !important;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+.lbs-search-toggle:hover {
+    color: #ff6347 !important;
+}
+
+.lbs-search-form {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 1em;
+    width: 280px;
+    margin: 0;
+    padding: 0.75em;
+    background: #242943;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    z-index: 10001;
+}
+
+.lbs-search-item.open .lbs-search-form {
+    display: block;
+}
+
+.lbs-search-form input[type="search"],
+.lbs-search-mobile input[type="search"] {
+    width: 100%;
+    height: 2.75em;
+    line-height: normal;
+    font-size: 0.9em;
+}
+
+/* Search field at the top of the mobile menu */
+.lbs-search-mobile {
+    margin: 0 0 1.5em 0;
+}
+
+/* When you're logged in, push the fixed header below the WordPress admin bar */
+body.admin-bar #header {
+    top: 32px;
+}
+
+@media screen and (max-width: 782px) {
+    body.admin-bar #header {
+        top: 46px;
+    }
+}
+

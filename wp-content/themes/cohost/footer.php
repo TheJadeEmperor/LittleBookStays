@@ -83,6 +83,31 @@
 			<script src="<?=$theme_uri?>assets/js/main.js"></script>
 			<script src="<?=$theme_uri?>assets/js/mouse.js"></script>
 
+			<!-- Blog search: magnifying glass opens the search field -->
+			<script>
+			(function () {
+				var item = document.querySelector('.lbs-search-item');
+				if (!item) return;
+				var toggle = item.querySelector('.lbs-search-toggle');
+				var input = item.querySelector('input[name="s"]');
+				function setOpen(open) {
+					item.classList.toggle('open', open);
+					toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+					if (open) input.focus();
+				}
+				toggle.addEventListener('click', function (e) {
+					e.preventDefault();
+					setOpen(!item.classList.contains('open'));
+				});
+				document.addEventListener('click', function (e) {
+					if (!item.contains(e.target)) setOpen(false);
+				});
+				document.addEventListener('keydown', function (e) {
+					if (e.key === 'Escape') setOpen(false);
+				});
+			})();
+			</script>
+
 		<?php wp_footer(); ?>
 	</body>
 </html>

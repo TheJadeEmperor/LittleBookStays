@@ -122,6 +122,8 @@ $hero_image   = has_post_thumbnail($hero_post_id) ? get_the_post_thumbnail_url($
         </nav>
 
 
+        <?php lbs_random_posts(array(get_queried_object_id())); ?>
+
         <div class="all-posts-link" style="text-align: center; margin-top: 20px;">
             <a href="/blog" class="button">Back to All Posts</a>
  
