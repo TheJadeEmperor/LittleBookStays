@@ -29,6 +29,24 @@ function lbs_prop_hub_db() {
 
 
 
+// --- Who can edit the hub ---
+// lbs_view_admin_pages only means "can open the page" (Power Dialers have it).
+// Editing needs edit_others_pages, which Administrators and Property Managers
+// already have and Power Dialers don't.
+function lbs_prop_hub_can_edit() {
+    return current_user_can('lbs_view_admin_pages') && current_user_can('edit_others_pages');
+}
+
+// --- Fields that hold logins or door codes. Users who can't edit the hub never
+// get these: they aren't queried, printed in the page, or listed in the panel. ---
+function lbs_prop_hub_private_fields() {
+    return [
+        'wifi_username', 'wifi_pw',
+        'door_lock', 'door_default_code', 'door_lock_user', 'door_lock_pw',
+        'lockbox',
+    ];
+}
+
 // --- Status option definitions (value => [label, colors]) ---
 function lbs_prop_status_options() {
     return [
@@ -65,7 +83,7 @@ function lbs_prop_hub_tables() {
 // --- Panel-only fields: pm_prop_hub. Editable from the sidebar detail
 // panel only — not shown as columns in the main properties table. ---
 function lbs_prop_hub_panel_extra_columns() {  
-    return [
+    $columns = [
         ['key' => 'wifi_service',  'label' => 'WiFi Service',  'type' => 'text'],
         ['key' => 'wifi_username', 'label' => 'WiFi Username', 'type' => 'text'],
         ['key' => 'wifi_pw',       'label' => 'WiFi Password', 'type' => 'text'],
@@ -75,14 +93,24 @@ function lbs_prop_hub_panel_extra_columns() {
         ['key' => 'door_lock_user',      'label' => 'SmartLock user',         'type' => 'title'],
         ['key' => 'door_lock_pw',      'label' => 'SmartLock PW',         'type' => 'title'],
         ['key' => 'lockbox',      'label' => 'Lockbox',         'type' => 'title'],
-        ['key' => 'trash',      'label' => 'Trash',         'type' => 'title'],
-        ['key' => 'prop_notes',      'label' => 'Prop Notes',         'type' => 'text'],
+        ['key' => 'trash',      'label' => 'Trash',         'type' => 'title', 'multiline' => true],
+        ['key' => 'prop_notes',      'label' => 'Prop Notes',         'type' => 'text', 'multiline' => true],
 
     ];
+
+    if (lbs_prop_hub_can_edit()) {
+        return $columns;
+    }
+
+    $private = lbs_prop_hub_private_fields();
+    return array_values(array_filter($columns, function ($col) use ($private) {
+        return !in_array($col['key'], $private, true);
+    }));
 }
 
 // --- Column definitions: pm_prop_hub, in display order ---
 // type: 'num' | 'status' | 'title' | 'text' | 'link'
+// 'multiline' => true makes the panel edit it in a text area and keeps line breaks.
 // 'key' is the db field this column reads from. The same key can appear
 // more than once in the TABLE (e.g. Property is repeated at the end) —
 // the sidebar panel dedupes automatically.
@@ -147,7 +175,7 @@ function lbs_contractors_columns() {
         ['key' => 'address', 'label' => 'Address',   'type' => 'text'],
         ['key' => 'close',   'label' => 'Close CRM', 'type' => 'link', 'chip' => 'CRM'],
         ['key' => 'payment', 'label' => 'Payment',   'type' => 'text'],
-        ['key' => 'note',    'label' => 'Note',      'type' => 'text'],
+        ['key' => 'note',    'label' => 'Note',      'type' => 'text', 'multiline' => true],
     ];
 }
 
@@ -328,6 +356,12 @@ function lbs_render_table_section($heading, $sqlTable, $pkColumn, $rows, $column
 // still need to travel with the row so the sidebar panel can read them —
 // stashed as a JSON blob in data-panel-extra on the <tr>. ---
 function lbs_render_table_body($sqlTable, $pkColumn, $rows, $columns, $dbError, $cellCallback, $heading, $panelExtraColumns = []) {
+    // Properties opens on the Active tab, so send cancelled rows already hidden.
+    // Otherwise they flash on screen until prop_hub.js applies the tab filter.
+    $startsHidden = function ($row) use ($sqlTable) {
+        return $sqlTable === 'pm_prop_hub' && isset($row['status']) && (int) $row['status'] === 0;
+    };
+    $visibleCount = count($rows) - count(array_filter($rows, $startsHidden));
     ?>
     <?php if ($dbError): ?>
         <div class="notice notice-error"><p>Could not load <?= esc_html($heading) ?>: <?= esc_html($dbError) ?></p></div>
@@ -361,7 +395,7 @@ function lbs_render_table_body($sqlTable, $pkColumn, $rows, $columns, $dbError, 
                                 data-table="<?= esc_attr($sqlTable) ?>"
                                 data-pk="<?= esc_attr($pkColumn) ?>"
                                 data-pk-value="<?= esc_attr($row[$pkColumn]) ?>"
-                                <?php if (isset($row['status'])): ?>data-status="<?= esc_attr($row['status']) ?>"<?php endif; ?><?= $panelExtraAttr ?>>
+                                <?php if (isset($row['status'])): ?>data-status="<?= esc_attr($row['status']) ?>"<?php endif; ?><?= $panelExtraAttr ?><?= $startsHidden($row) ? ' style="display:none"' : '' ?>>
                                 <?php foreach ($columns as $col): ?>
                                     <?php call_user_func($cellCallback, $row, $col); ?>
                                 <?php endforeach; ?>
@@ -371,7 +405,7 @@ function lbs_render_table_body($sqlTable, $pkColumn, $rows, $columns, $dbError, 
                 </table>
             </div>
         </div>
-        <div class="ph-count" data-count-for="<?= esc_attr($sqlTable) ?>"><?= count($rows) ?> <?= count($rows) === 1 ? 'row' : 'rows' ?></div>
+        <div class="ph-count" data-count-for="<?= esc_attr($sqlTable) ?>"><?= $visibleCount ?> <?= $visibleCount === 1 ? 'row' : 'rows' ?></div>
     <?php endif;
 }
 
@@ -386,7 +420,7 @@ function lbs_render_prop_hub_page() {
         'lbs-prop-hub',
         get_stylesheet_directory_uri() . '/pm/lib/prop_hub.js',
         [],
-        wp_get_theme()->get('Version'),
+        filemtime(get_stylesheet_directory() . '/pm/lib/prop_hub.js'), // new version on every edit, so browsers don't run an old copy
         false // Load in <head>, not footer
     );
 
@@ -446,6 +480,7 @@ function lbs_render_prop_hub_page() {
         'propHubData',
         [
             'ajaxUrl' => $ajaxUrl,
+            'canEdit' => lbs_prop_hub_can_edit() ? '1' : '',
             'statusNonce' => $statusNonce,
             'fieldNonce' => $fieldNonce,
             'linksNonce' => $linksNonce,
@@ -504,7 +539,7 @@ add_action('wp_ajax_lbs_update_prop_status', 'lbs_update_prop_status');
 function lbs_update_prop_status() {
     check_ajax_referer('lbs_prop_hub_status', 'nonce');
 
-    if (!current_user_can('lbs_view_admin_pages')) {
+    if (!lbs_prop_hub_can_edit()) {
         wp_send_json_error(['error' => 'Not allowed'], 403);
     }
 
@@ -531,7 +566,7 @@ add_action('wp_ajax_lbs_update_row_field', 'lbs_update_row_field');
 function lbs_update_row_field() {
     check_ajax_referer('lbs_prop_hub_field', 'nonce');
 
-    if (!current_user_can('lbs_view_admin_pages')) {
+    if (!lbs_prop_hub_can_edit()) {
         wp_send_json_error(['error' => 'Not allowed'], 403);
     }
 
@@ -554,6 +589,15 @@ function lbs_update_row_field() {
     // Status has its own dedicated dropdown/handler; the pk column isn't editable here.
     if ($field === 'status' || $field === $pk || !in_array($field, $validFields, true)) {
         wp_send_json_error(['error' => 'Invalid field'], 400);
+    }
+
+    // Text area fields keep their line breaks (sanitize_text_field strips them).
+    $allColumns = array_merge($tables[$table]['columns'], $tables[$table]['panel_extra'] ?? []);
+    foreach ($allColumns as $col) {
+        if ($col['key'] === $field && !empty($col['multiline'])) {
+            $value = isset($_POST['value']) ? sanitize_textarea_field(wp_unslash($_POST['value'])) : '';
+            break;
+        }
     }
 
     $pdo = lbs_prop_hub_db();
@@ -618,7 +662,7 @@ add_action('wp_ajax_lbs_add_prop_cleaner_link', 'lbs_add_prop_cleaner_link');
 function lbs_add_prop_cleaner_link() {
     check_ajax_referer('lbs_prop_hub_links', 'nonce');
 
-    if (!current_user_can('lbs_view_admin_pages')) {
+    if (!lbs_prop_hub_can_edit()) {
         wp_send_json_error(['error' => 'Not allowed'], 403);
     }
 
@@ -661,7 +705,7 @@ add_action('wp_ajax_lbs_remove_prop_cleaner_link', 'lbs_remove_prop_cleaner_link
 function lbs_remove_prop_cleaner_link() {
     check_ajax_referer('lbs_prop_hub_links', 'nonce');
 
-    if (!current_user_can('lbs_view_admin_pages')) {
+    if (!lbs_prop_hub_can_edit()) {
         wp_send_json_error(['error' => 'Not allowed'], 403);
     }
 

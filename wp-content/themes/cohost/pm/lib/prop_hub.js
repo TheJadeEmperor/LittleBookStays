@@ -7,6 +7,7 @@
 (function () {
     // Data passed from PHP via wp_localize_script
     const ajaxUrl = propHubData.ajaxUrl;
+    const canEdit = !!propHubData.canEdit; // false = read-only (the server enforces this too)
     const statusNonce = propHubData.statusNonce;
     const fieldNonce = propHubData.fieldNonce;
     const linksNonce = propHubData.linksNonce;
@@ -157,7 +158,7 @@
             menu.appendChild(row);
         });
 
-        btn.addEventListener('click', function (e) {
+        if (canEdit) btn.addEventListener('click', function (e) {
             e.stopPropagation();
             const isOpen = menu.classList.contains('open');
             closeAllStatusMenus();
@@ -189,7 +190,7 @@
         const menu = wrap.querySelector('.ph-status-menu');
         const num = wrap.dataset.num;
 
-        btn.addEventListener('click', function (e) {
+        if (canEdit) btn.addEventListener('click', function (e) {
             e.stopPropagation();
             const isOpen = menu.classList.contains('open');
             closeAllStatusMenus();
@@ -237,6 +238,7 @@
                         alert('Could not update status: ' + (data.data && data.data.error ? data.data.error : 'unknown error'));
                         return;
                     }
+                    syncRowStatus(wrap.closest('.ph-row'), newStatus);
                     // Keep the panel's own status pill in sync if it's open on this same row.
                     if (panel.classList.contains('open') && panel.dataset.table === 'pm_prop_hub' && panel.dataset.pkValue === num) {
                         const panelStatusBtn = panelBody.querySelector('.ph-status-wrap .ph-status-trigger');
@@ -362,6 +364,7 @@
         if (col.type === 'status') {
             const dropdown = buildStatusDropdown(pkValue, rawValue || 0, function (newStatus) {
                 // keep table cell's dropdown in sync
+                syncRowStatus(tr, newStatus);
                 if (tr) {
                     const tableBtn = tr.querySelector('.ph-cell[data-field="status"] .ph-status-trigger');
                     if (tableBtn) {
@@ -382,7 +385,14 @@
         const span = document.createElement('span');
         span.className = 'ph-panel-field-display';
         span.innerHTML = renderValueHtml(col, rawValue);
+        if (col.multiline) valueWrap.style.whiteSpace = 'pre-line'; // show line breaks
         valueWrap.appendChild(span);
+
+        if (!canEdit) {
+            valueWrap.classList.add('ph-panel-readonly');
+            field.appendChild(valueWrap);
+            return field;
+        }
 
         valueWrap.addEventListener('click', function (e) {
             if (e.target.closest('a')) return; // let links open normally
@@ -390,7 +400,7 @@
 
                 const currentSpan = valueWrap.querySelector('.ph-panel-field-display');
                 const currentText = currentSpan ? currentSpan.dataset.raw || rawValue : rawValue;
-                const useTextarea = col && (col.key === 'trash' || col.key === 'prop_notes');
+                const useTextarea = !!col.multiline; // set in the column definitions in prop_hub.php
 
                 const input = useTextarea ? document.createElement('textarea') : document.createElement('input');
                 if (useTextarea) {
@@ -491,7 +501,7 @@
             addBtn.textContent = 'Add';
             addRow.appendChild(select);
             addRow.appendChild(addBtn);
-            valueWrap.appendChild(addRow);
+            if (canEdit) valueWrap.appendChild(addRow);
 
             field.appendChild(valueWrap);
 
@@ -586,7 +596,7 @@
                             removeBtn.disabled = false;
                         });
                     });
-                    chip.appendChild(removeBtn);
+                    if (canEdit) chip.appendChild(removeBtn);
 
                     chipsWrap.appendChild(chip);
                 });
@@ -789,6 +799,15 @@
                 propCount.textContent = visible + (visible === 1 ? ' row' : ' rows')
                     + (filter === 'cancelled' ? ' (cancelled)' : '');
             }
+        }
+
+        // After a status save, update the row and re-run the current tab's
+        // filter so it moves between Active and Cancelled right away.
+        function syncRowStatus(tr, newStatus) {
+            if (!tr || !propSection) return;
+            tr.dataset.status = String(newStatus);
+            const activeTab = propSection.querySelector('.ph-tab.ph-tab-active');
+            applyPropFilter(activeTab ? activeTab.dataset.filter : 'active');
         }
 
         propTabs.forEach(function (tab) {
